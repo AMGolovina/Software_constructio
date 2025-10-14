@@ -5,5 +5,6 @@ namespace MoscowZoo;
 /// </summary>
 public abstract class Predator : Animal
 {
-    protected Predator(int number, string name) : base(number, name) { }
+    protected Predator(int number, string name, int food)
+        : base(number, name, food) { }
 }

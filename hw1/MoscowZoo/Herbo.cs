@@ -1,13 +1,14 @@
 namespace MoscowZoo;
 
+/// <summary>
+/// Травоядное животное.
+/// </summary>
 public abstract class Herbo : Animal
 {
-    /// <summary>
-    /// Уровень доброты от 1 до 10.
-    /// </summary>
-    public int KindnessLevel { get; }
+    public int KindnessLevel { get; }  // Уровень доброты от 1 до 10.
 
-    protected Herbo(int number, string name, int kindnessLevel) : base(number, name)
+    protected Herbo(int number, string name, int food, int kindnessLevel)
+        : base(number, name, food)
     {
         KindnessLevel = kindnessLevel;
     }

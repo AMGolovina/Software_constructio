@@ -1,9 +1,9 @@
 namespace MoscowZoo;
 
+/// <summary>
+/// Определяет принадлежности наших типов к категории «инвентаризационная вещь».
+/// </summary>
 public interface IInventory
 {
-    /// <summary>
-    /// Инвентарный номер.
-    /// </summary>
-    int Number { get; }
+    int Number { get; }  // Уникальный номер инвентаризуемой сущности.
 }

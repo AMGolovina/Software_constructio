@@ -1,23 +1,24 @@
 namespace MoscowZoo;
 
-public enum HealthStatus
-{
-    Healthy,
-    Unhealthy
-}
-
+/// <summary>
+/// Базовая сущность для всех классов зоопарка, реализизует IAlive и IInventory.
+/// </summary>
 public abstract class Animal : IAlive, IInventory
 {
-    public abstract int Food { get; }
+    public virtual int Food { get; }
     public int Number { get; }
-    public HealthStatus Health { get; set; }
-    public string Name { get; }
+    public bool IsHealthy { get; set; } = true; //Состояние здоровья животного, по умолчанию true.
+    public string Name { get; } // Название животного.
 
-    protected Animal(int number, string name)
+    /// <summary>
+    /// Конструктор, могут вызывать только конструкторы классов-наследников.
+    /// </summary>
+    /// <param name="number">Уникальный номер животного.</param>
+    /// <param name="name">Название животного.</param>
+    protected Animal(int number, string name, int food)
     {
         Number = number;
         Name = name;
-        // По умолчанию животное здорово при создании
-        Health = HealthStatus.Healthy;
+        Food =  food;
     }
 }

@@ -2,37 +2,34 @@ using MoscowZoo;
 
 namespace MoskowZooTests;
 
+/// <summary>
+/// Тесты для проверки корректности создания и свойств инвентаря.
+/// </summary>
 public class InventoryTests
 {
+    /// <summary>
+    /// Проверяет, что все свойства и поля у Table устанавливаются правильно.
+    /// </summary>
     [Test]
-    public void Table_Creation_SetsCorrectProperties()
+    public void TableTest()
     {
-        // Arrange
-        int inventoryNumber = 201;
+        var table = new Table(201);
 
-        // Act
-        var table = new Table(inventoryNumber);
-
-        // Assert
-        Assert.AreEqual(inventoryNumber, table.Number);
+        Assert.AreEqual(201, table.Number);
         Assert.AreEqual("Стол", table.Name);
-        Assert.IsInstanceOf<Thing>(table, "Стол должен быть наследником класса Thing.");
-        Assert.IsInstanceOf<IInventory>(table, "Стол должен реализовывать интерфейс IInventory.");
+        Assert.IsInstanceOf<Thing>(table);
     }
 
+    /// <summary>
+    /// Проверяет, что все свойства и поля у Computer устанавливаются правильно.
+    /// </summary>
     [Test]
-    public void Computer_Creation_SetsCorrectProperties()
+    public void ComputerTest()
     {
-        // Arrange
-        int inventoryNumber = 202;
+        var computer = new Computer(202);
 
-        // Act
-        var computer = new Computer(inventoryNumber);
-
-        // Assert
-        Assert.AreEqual(inventoryNumber, computer.Number);
+        Assert.AreEqual(202, computer.Number);
         Assert.AreEqual("Компьютер", computer.Name);
-        Assert.IsInstanceOf<Thing>(computer, "Компьютер должен быть наследником класса Thing.");
-        Assert.IsInstanceOf<IInventory>(computer, "Компьютер должен реализовывать интерфейс IInventory.");
+        Assert.IsInstanceOf<Thing>(computer);
     }
 }

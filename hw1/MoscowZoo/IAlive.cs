@@ -1,9 +1,9 @@
 namespace MoscowZoo;
 
+/// <summary>
+/// Определяет принадлежности наших типов к категории «живых».
+/// </summary>
 public interface IAlive
 {
-    /// <summary>
-    /// Количество еды в кг в сутки.
-    /// </summary>
-    int Food { get; }
+    int Food { get; }  // Количество еды в кг в сутки.
 }
