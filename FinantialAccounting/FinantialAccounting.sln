@@ -1,0 +1,16 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "FinantialAccounting", "FinantialAccounting\FinantialAccounting.csproj", "{09285657-E3D6-4C21-AEC9-CA2F87D86377}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{09285657-E3D6-4C21-AEC9-CA2F87D86377}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{09285657-E3D6-4C21-AEC9-CA2F87D86377}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{09285657-E3D6-4C21-AEC9-CA2F87D86377}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{09285657-E3D6-4C21-AEC9-CA2F87D86377}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
