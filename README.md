@@ -89,7 +89,7 @@ AntiPlagiarismSystem/
 ---
 ### Инструкция по сборке
 1. Установить/запустить Docker
-2. Клонируйте репозиторий: https://github.com/AMGolovina/my-homeworks/tree/
+2. Клонируйте репозиторий: [https://github.com/AMGolovina/my-homeworks/tree/](https://github.com/AMGolovina/my-homeworks/tree/hw3-solution)
 3. В терминале, находясь в папке проекта:
 ```angular2html
 docker compose up --build
