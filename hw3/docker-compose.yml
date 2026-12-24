@@ -1,0 +1,34 @@
+services:
+  gateway:
+    build: ./Gateway
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-5050}:80"
+    environment:
+      StoringUrl: http://storing:80
+      AnalysisUrl: http://analysis:80
+    depends_on:
+      - storing
+      - analysis
+  storing:
+    build: ./Storing
+    ports:
+      - "127.0.0.1:${STORING_PORT:-5001}:80"
+    environment:
+      DataDirectory: /app/files
+    volumes:
+      - submitted-files:/app/files
+  analysis:
+    build: ./Analysis
+    ports:
+      - "127.0.0.1:${ANALYSIS_PORT:-5002}:80"
+    environment:
+      StoringUrl: http://storing:80
+      DataDirectory: /app/data
+    depends_on:
+      - storing
+    volumes:
+      - analysis-data:/app/data
+
+volumes:
+  submitted-files:
+  analysis-data:

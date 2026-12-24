@@ -1,7 +1,10 @@
+.DS_Store
 bin/
 obj/
+.vs/
+.idea/
+TestResults/
 *.user
 *.suo
-*.swp
-.vs/
-*.log
+/hw3/data_storage/
+/hw3/data_analysis/

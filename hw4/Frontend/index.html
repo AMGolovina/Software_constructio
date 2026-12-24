@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Гоzон — заказы и оплата</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f5f8; color: #172539; font: 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 1000px; margin: auto; padding: 32px 20px; }
+    h1 { margin: 0 0 20px; font-size: 32px; }
+    h2 { margin: 0 0 14px; font-size: 20px; }
+    section { background: white; border: 1px solid #d5dfe6; border-radius: 12px; padding: 18px; margin-bottom: 16px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 5px; }
+    input { display: block; width: 100%; padding: 10px 12px; border: 1px solid #b9c9d6; border-radius: 7px; margin-bottom: 12px; font: inherit; }
+    button { border: 0; background: #126660; color: white; font: inherit; padding: 9px 13px; border-radius: 7px; cursor: pointer; margin: 3px 4px 3px 0; }
+    button.secondary { background: #e6eff1; color: #174e50; }
+    button:disabled { opacity: .5; cursor: default; }
+    #balance { font-size: 24px; font-weight: 700; margin: 8px 0; }
+    #message { padding: 10px; background: #eef4f7; border-radius: 7px; overflow-wrap: anywhere; min-height: 42px; }
+    table { border-collapse: collapse; width: 100%; text-align: left; }
+    th, td { padding: 9px; border-bottom: 1px solid #e3eaf0; overflow-wrap: anywhere; }
+    th { font-size: 13px; color: #526579; }
+    .table-wrap { overflow-x: auto; }
+    .status { font-weight: 700; } .Paid { color: #16794c; } .Failed { color: #b73535; } .Created { color: #926b06; }
+    @media (max-width: 480px) { main { padding: 20px 12px; } th, td { padding: 7px; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Гоzон — заказы и оплата</h1>
+  <section>
+    <label for="userId">ID пользователя (GUID)</label>
+    <input id="userId" value="22222222-3333-4444-5555-666666666666">
+    <button id="refresh" class="secondary">Загрузить данные</button>
+    <div id="message" role="status" aria-live="polite">Готово к работе.</div>
+  </section>
+  <div class="grid">
+    <section>
+      <h2>Счёт</h2>
+      <div id="balance">—</div>
+      <button id="createAccount">Создать счёт</button>
+      <label for="topUp">Сумма пополнения</label>
+      <input id="topUp" type="number" min="0.01" step="0.01" value="500">
+      <button id="credit">Пополнить</button>
+    </section>
+    <section>
+      <h2>Новый заказ</h2>
+      <label for="amount">Сумма заказа</label>
+      <input id="amount" type="number" min="0.01" step="0.01" value="150">
+      <button id="createOrder">Создать заказ</button>
+    </section>
+  </div>
+  <section>
+    <h2>Заказы</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>ID заказа</th><th>Сумма</th><th>Статус</th><th>Причина отказа</th></tr></thead>
+        <tbody id="orders"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const user = () => byId('userId').value.trim();
+  const money = id => {
+    const value = Number(byId(id).value);
+    if (!Number.isFinite(value) || value <= 0) throw new Error('Введи положительную сумму.');
+    return value;
+  };
+  const msg = text => { byId('message').textContent = text; };
+  async function request(url, method='GET', body, allowMissing=false) {
+    const response = await fetch(url, {method, headers: body ? {'Content-Type':'application/json'} : {},
+      body: body ? JSON.stringify(body) : undefined});
+    if (response.status === 404 && allowMissing) return null;
+    const text = await response.text();
+    if (!response.ok) throw new Error(text || `HTTP ${response.status}`);
+    return text ? JSON.parse(text) : null;
+  }
+  function showOrders(rows) {
+    const list = byId('orders');
+    list.replaceChildren();
+    for (const order of rows || []) {
+      const row = document.createElement('tr');
+      for (const value of [order.id, Number(order.amount).toFixed(2), order.status, order.failReason || '—']) {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        if (value === order.status) { cell.classList.add('status'); cell.classList.add(order.status); }
+        row.append(cell);
+      }
+      list.append(row);
+    }
+    if (!rows || rows.length === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 4;
+      cell.textContent = 'Нет заказов.';
+      row.append(cell);
+      list.append(row);
+    }
+  }
+  let refreshInProgress = false;
+  async function refresh() {
+    if (refreshInProgress) return;
+    refreshInProgress = true;
+    const id = user();
+    try {
+      const [account, orders] = await Promise.all([
+        request(`/api/accounts/${encodeURIComponent(id)}`, 'GET', undefined, true),
+        request(`/api/orders?userId=${encodeURIComponent(id)}`)
+      ]);
+      if (id === user()) {
+        byId('balance').textContent = account ? Number(account.balance).toFixed(2) + ' ₽' : 'Нет счёта';
+        showOrders(orders);
+      }
+    } catch (error) { msg(error.message); }
+    finally { refreshInProgress = false; }
+  }
+  function action(button, handler) {
+    byId(button).addEventListener('click', async () => {
+      byId(button).disabled = true;
+      try { await handler(); await refresh(); }
+      catch (error) { msg(error.message); }
+      finally { byId(button).disabled = false; }
+    });
+  }
+  action('createAccount', async () => {
+    await request('/api/accounts', 'POST', {userId:user()}); msg('Счёт создан.');
+  });
+  action('credit', async () => {
+    await request(`/api/accounts/${encodeURIComponent(user())}/topup`, 'POST', {amount:money('topUp')});
+    msg('Счёт пополнен.');
+  });
+  action('createOrder', async () => {
+    const order = await request('/api/orders', 'POST', {userId:user(), amount:money('amount')});
+    msg('Заказ создан: ' + order.id + '. Ожидается результат оплаты.');
+  });
+  byId('refresh').addEventListener('click', refresh);
+  setInterval(refresh, 2000);
+  refresh();
+</script>
+</body>
+</html>
